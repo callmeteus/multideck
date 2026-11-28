@@ -10,6 +10,7 @@ members = [
   "packages/libs/devices/virtual",
   "packages/libs/events",
   "packages/libs/i18n",
+  "packages/libs/obs",
   "packages/libs/platform",
   "packages/libs/render",
   "packages/libs/store",
@@ -33,6 +34,7 @@ multideck-store = { path = "packages/libs/store" }
 multideck-i18n = { path = "packages/libs/i18n" }
 multideck-actions = { path = "packages/libs/actions" }
 multideck-platform = { path = "packages/libs/platform" }
+multideck-obs = { path = "packages/libs/obs" }
 multideck-ui = { path = "packages/libs/ui" }
 multideck-device-api = { path = "packages/libs/devices/api" }
 multideck-device-elgato = { path = "packages/libs/devices/elgato" }
@@ -59,6 +61,7 @@ iced = { version = "0.14", default-features = false, features = ["wgpu", "image"
 image = "0.25"
 inventory = "0.3"
 notify = "9"
+obws = "0.15"
 open = "5"
 resvg = "0.50"
 serde = { version = "1", features = ["derive"] }

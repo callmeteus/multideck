@@ -104,6 +104,14 @@ fn default_device() -> String {
     "mobile".to_string()
 }
 
+fn default_obs_host() -> String {
+    "127.0.0.1".to_string()
+}
+
+fn default_obs_port() -> u16 {
+    4455
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Settings {
     /// Locale tag; empty means "detect from the system".
@@ -133,6 +141,18 @@ pub struct Settings {
     /// Device the host drives: `mobile`, `virtual` or `usb`.
     #[serde(default = "default_device")]
     pub device: String,
+    /// Whether the OBS panel should connect to a WebSocket server.
+    #[serde(default)]
+    pub obs_enabled: bool,
+    /// Hostname or IP address of the OBS WebSocket server.
+    #[serde(default = "default_obs_host")]
+    pub obs_host: String,
+    /// Port of the OBS WebSocket server.
+    #[serde(default = "default_obs_port")]
+    pub obs_port: u16,
+    /// Password configured in obs-websocket.
+    #[serde(default)]
+    pub obs_password: String,
 }
 
 fn default_brightness() -> u8 {
@@ -151,6 +171,10 @@ impl Default for Settings {
             mobile_free_notice: true,
             mobile_free_layout: false,
             device: default_device(),
+            obs_enabled: false,
+            obs_host: default_obs_host(),
+            obs_port: default_obs_port(),
+            obs_password: String::new(),
         }
     }
 }

@@ -4,6 +4,7 @@
 //! and hands control to iced. Everything else lives in the workspace crates.
 
 mod app;
+mod obs;
 mod seed;
 #[cfg(windows)]
 mod tray;

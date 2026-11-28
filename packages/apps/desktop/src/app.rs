@@ -20,6 +20,7 @@ use multideck_store::{ProfileWatcher, Store};
 use serde_json::json;
 use tokio::sync::broadcast;
 
+use crate::obs;
 use crate::seed;
 
 /// Slots exposed by the free Stream Deck Mobile plan on its 5x3 keypad.
@@ -127,6 +128,8 @@ pub enum Message {
     Poll,
     /// Continues the effect queue after a delay.
     EffectsReady,
+    /// Controls OBS from the settings panel.
+    Obs(obs::Message),
 }
 
 /// The whole application state.
@@ -162,6 +165,7 @@ pub struct App {
     pub(crate) status: String,
     pub(crate) data_dir: PathBuf,
     pub(crate) device_descriptor: DeviceDescriptor,
+    pub(crate) obs: obs::Panel,
     pending_effects: VecDeque<Effect>,
     effects_waiting: bool,
     watcher: Option<ProfileWatcher>,
@@ -257,7 +261,7 @@ impl App {
                     app.select(key);
                 }
                 app.status = i18n::tr!("status_ready");
-                (app, Task::none())
+                (app, Task::done(Message::Obs(obs::Message::Refresh)))
             }
             Err(error) => {
                 tracing::error!(%error, "could not start MultiDeck");
@@ -378,6 +382,7 @@ impl App {
             status,
             data_dir,
             device_descriptor: descriptor,
+            obs: obs::Panel::from_store(&store),
             pending_effects: VecDeque::new(),
             effects_waiting: false,
             watcher: store.watch_profiles().ok(),
@@ -415,6 +420,7 @@ impl App {
     pub fn subscription(&self) -> iced::Subscription<Message> {
         iced::Subscription::batch([
             iced::time::every(Duration::from_millis(250)).map(|_| Message::Poll),
+            iced::time::every(Duration::from_secs(2)).map(|_| Message::Obs(obs::Message::Refresh)),
             iced::event::listen_with(cursor_listener),
             iced::keyboard::listen().map(|event| match event {
                 iced::keyboard::Event::KeyPressed {
@@ -635,6 +641,13 @@ impl App {
             }
             Message::ShowEditor => self.screen = Screen::Editor,
             Message::ShowSettings => self.screen = Screen::Settings,
+            Message::Obs(message) => {
+                let outcome = self.obs.update(message, &mut self.store);
+                if let Some(status) = outcome.status {
+                    self.status = status;
+                }
+                return outcome.task.map(Message::Obs);
+            }
         }
         Task::none()
     }

@@ -79,6 +79,7 @@ graph TD
 | `multideck-i18n` | Compiles `locales/` at build time, detects the system locale, exposes `tr!` macros |
 | `multideck-actions` | Registry of `ActionDef` plus executors, returns `Effect` values for host decisions |
 | `multideck-platform` | Keystrokes, text, media keys, opening targets, shell commands, active window title |
+| `multideck-obs` | obs-websocket v5 client for scene and output control |
 | `multideck-ui` | Brand colors and reusable iced styles |
 | `multideck-device-api` | `DeviceAdapter` trait, channel aliases, `DeviceError` |
 | `multideck-device-virtual` | In process deck with shared key images and a press method for tests |

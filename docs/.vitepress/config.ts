@@ -48,6 +48,7 @@ export default defineConfig({
           { text: 'Profiles and pages', link: '/guide/profiles' },
           { text: 'Actions', link: '/guide/actions' },
           { text: 'Plugins', link: '/guide/plugins' },
+          { text: 'OBS control', link: '/guide/obs' },
           { text: 'Language', link: '/guide/language' },
         ],
       },

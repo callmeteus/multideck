@@ -10,6 +10,7 @@ use multideck_i18n::{Locale, tr, tr_args};
 use multideck_ui::Colors;
 
 use crate::app::{App, FREE_SLOTS, Message, Screen};
+use crate::obs;
 
 fn logo() -> svg::Handle {
     static HANDLE: std::sync::OnceLock<svg::Handle> = std::sync::OnceLock::new();
@@ -908,6 +909,116 @@ fn status_bar(app: &App) -> Element<'_, Message> {
     .into()
 }
 
+fn obs_card(app: &App) -> Element<'_, Message> {
+    let panel = &app.obs;
+    let mut scenes: Vec<Element<'_, Message>> = Vec::new();
+    for scene in &panel.state.scenes {
+        let active = panel.state.current_scene.as_deref() == Some(scene.as_str());
+        scenes.push(
+            button(text(scene.clone()).size(12))
+                .on_press_maybe(
+                    panel
+                        .enabled
+                        .then(|| Message::Obs(obs::Message::SceneSelected(scene.clone()))),
+                )
+                .padding(8)
+                .style(multideck_ui::toggle_button(active))
+                .into(),
+        );
+    }
+    let scene_list: Element<'_, Message> = if scenes.is_empty() {
+        text(tr!("obs_no_scenes"))
+            .size(11)
+            .color(Colors::MUTED)
+            .into()
+    } else {
+        Row::with_children(scenes).spacing(8).into()
+    };
+
+    let stream_label = if panel.state.streaming {
+        tr!("obs_stop_stream")
+    } else {
+        tr!("obs_start_stream")
+    };
+    let record_label = if panel.state.recording {
+        tr!("obs_stop_record")
+    } else {
+        tr!("obs_start_record")
+    };
+    container(
+        column![
+            text(tr!("obs_title")).size(14),
+            text(tr!("obs_desc")).size(10).color(Colors::MUTED),
+            button(text(tr!("obs_enable")).size(12))
+                .on_press(Message::Obs(obs::Message::Enabled(!panel.enabled)))
+                .padding(8)
+                .style(multideck_ui::toggle_button(panel.enabled)),
+            text(obs::status_line(panel)).size(11).color(Colors::MUTED),
+            row![
+                text(tr!("obs_host")).size(11).width(80),
+                text_input("", &panel.host)
+                    .on_input(|value| Message::Obs(obs::Message::HostChanged(value)))
+                    .padding(8)
+                    .size(12)
+                    .style(multideck_ui::input())
+                    .width(Length::Fill),
+            ]
+            .spacing(8),
+            row![
+                text(tr!("obs_port")).size(11).width(80),
+                text_input("", &panel.port_text)
+                    .on_input(|value| Message::Obs(obs::Message::PortChanged(value)))
+                    .padding(8)
+                    .size(12)
+                    .style(multideck_ui::input())
+                    .width(100),
+            ]
+            .spacing(8),
+            row![
+                text(tr!("obs_password")).size(11).width(80),
+                text_input("", &panel.password)
+                    .secure(true)
+                    .on_input(|value| Message::Obs(obs::Message::PasswordChanged(value)))
+                    .padding(8)
+                    .size(12)
+                    .style(multideck_ui::input())
+                    .width(Length::Fill),
+            ]
+            .spacing(8),
+            button(text(tr!("obs_refresh")).size(12))
+                .on_press_maybe(panel.enabled.then_some(Message::Obs(obs::Message::Refresh)))
+                .padding(8)
+                .style(multideck_ui::ghost_button()),
+            text(tr!("obs_scenes")).size(12),
+            scene_list,
+            row![
+                button(text(stream_label).size(12))
+                    .on_press_maybe(
+                        panel
+                            .enabled
+                            .then_some(Message::Obs(obs::Message::StreamToggled)),
+                    )
+                    .padding(8)
+                    .style(multideck_ui::ghost_button()),
+                button(text(record_label).size(12))
+                    .on_press_maybe(
+                        panel
+                            .enabled
+                            .then_some(Message::Obs(obs::Message::RecordingToggled)),
+                    )
+                    .padding(8)
+                    .style(multideck_ui::ghost_button()),
+            ]
+            .spacing(8),
+            text(tr!("obs_hint")).size(10).color(Colors::MUTED),
+        ]
+        .spacing(8),
+    )
+    .padding(14)
+    .style(multideck_ui::card())
+    .into()
+}
+
 fn settings(app: &App) -> Element<'_, Message> {
     let mut languages: Vec<Element<'_, Message>> = Vec::new();
     for locale in Locale::ALL {
@@ -949,6 +1060,7 @@ fn settings(app: &App) -> Element<'_, Message> {
         )
         .padding(14)
         .style(multideck_ui::card()),
+        obs_card(app),
         container(
             column![
                 text(tr!("settings_language")).size(14),

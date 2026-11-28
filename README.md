@@ -31,6 +31,7 @@ MultiDeck hosts several kinds of stream deck behind one architecture: one profil
 - **Auto-discovered actions**: actions register at compile time with `inventory`; there is no central list to edit.
 - **Native rendering**: key images are composed with resvg and a system font, icons are rasterised from SVG, and the result is encoded to the format the device expects.
 - **Two languages**: English and Brazilian Portuguese through Fluent, with system locale detection.
+- **OBS control**: connect to obs-websocket v5 from Settings to switch program scenes and start or stop the stream and recording, on Windows and Linux.
 
 ## Screenshots
 
@@ -137,8 +138,19 @@ The binary is `multideck`.
 3. Click a key to select it, then use **Test press** in the inspector. Hotkeys, opens, typed text and media keys go to the focused window.
 4. Add pages with **New page**, and use the **Page** action to jump between them.
 5. Switch the interface language in **Settings**; the choice is saved immediately.
+6. In **Settings**, enable OBS control, set the host and port, then pick a scene to switch OBS.
 
 State lives in `%APPDATA%\multideck` on Windows and `~/.config/multideck` on Linux. Set `MULTIDECK_DATA_DIR` to use another directory. Back up the folder to move a setup between machines.
+
+## OBS control
+
+The Settings screen has an OBS Studio card. It uses the obs-websocket v5 protocol, so the same steps work on Windows and Linux:
+
+1. In OBS, open **Tools > WebSocket Server Settings** and enable the WebSocket server.
+2. In MultiDeck, open **Settings**, enable OBS control and confirm the host (`127.0.0.1` for local OBS) and port (`4455` by default). Fill the password only if OBS requires authentication.
+3. The scene list appears within a couple of seconds. Click a scene to make it the active program scene. The Stream and Record buttons start or stop those outputs.
+
+MultiDeck polls OBS every two seconds, so scene changes made inside OBS also show up in the panel. The host may be a remote address, including a Tailscale IP, as long as the obs-websocket port is reachable. Connection details are saved in `settings.toml` next to the other settings.
 
 ## Documentation
 
@@ -148,6 +160,7 @@ The full documentation is a VitePress site in [`docs/`](docs/):
 - [Devices](docs/guide/devices.md)
 - [Profiles and pages](docs/guide/profiles.md)
 - [Actions](docs/guide/actions.md)
+- [OBS control](docs/guide/obs.md)
 - [Language](docs/guide/language.md)
 - [Architecture](docs/architecture.md)
 - [Development](docs/development.md)
